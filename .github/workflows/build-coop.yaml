@@ -99,11 +99,8 @@ jobs:
             /entrypoint.sh git config --global safe.directory '*'
             /entrypoint.sh git clone https://github.com/${GITHUB_REPOSITORY}.git .
             /entrypoint.sh git checkout "${GITHUB_REF_NAME}"
-            if [ -z "${{ secrets.ROM }}" ]; then
-              echo "::error::ROM secret is not set. Add it in Settings > Secrets and variables > Actions: name ROM, value = direct download URL of the vanilla US SM64 ROM (baserom.us.z64, SHA1 9bef1128717f958171a4afac3ed78ee2bb4e86ce)."
-              exit 1
-            fi
-            curl -fL "${{ secrets.ROM }}" -o ./baserom.us.z64
+            # No ROM and no secrets are needed at build time: the app asks for the
+            # ROM at runtime and extracts every asset (including audio) from it.
             chmod +x .github/build-android.sh
             /entrypoint.sh .github/build-android.sh ${{ matrix.architecture }}
 

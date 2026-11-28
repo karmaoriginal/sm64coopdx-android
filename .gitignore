@@ -68,6 +68,7 @@ sm64config.txt
 /assets/**/*.bin
 /sound/**/*.m64
 /sound/**/*.aiff
+/sound/rom_audio_manifest.json
 /autogen/__pycache__
 !/levels/**/*custom*.png
 !/levels/**/*custom*/**/*.png
