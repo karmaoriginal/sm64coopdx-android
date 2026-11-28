@@ -6,189 +6,10 @@ on:
         branches: [ android ]
 
 jobs:
-    build-linux:
-        if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]') }}
-        runs-on: ubuntu-22.04
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-
-            - name: Install dependencies
-              run: |
-                sudo apt update
-                sudo apt install -y build-essential git python3 libglew-dev libsdl2-dev libz-dev libcurl4-openssl-dev zip
-
-            - name: Copy ROM using actions secret
-              run: |
-                curl -L "${{ secrets.ROM }}" -o ./baserom.us.z64
-
-            - name: Build the game
-              run: make -j$(nproc)
-
-            - name: Generate hash
-              run: |
-                cd tools
-                g++ -std=c++17 -o hash_file hash_file.cpp
-                echo "::notice ::$(./hash_file ../build/us_pc/sm64coopdx)"
-            
-            - name: Zip the game
-              run: |
-                cd ./build/us_pc
-                zip -r sm64coopdx_Linux.zip dynos lang mods palettes libdiscord_game_sdk.so sm64coopdx
-
-            - name: Upload artifact
-              uses: actions/upload-artifact@v4
-              with:
-                name: sm64coopdx-linux
-                path: ./build/us_pc/sm64coopdx_Linux.zip
-    
-    build-steamos:
-        if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]') }}
-        runs-on: ubuntu-22.04
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-
-            - name: Install dependencies
-              run: |
-                sudo apt update
-                sudo apt install -y build-essential git python3 libglew-dev libsdl2-dev libz-dev libcurl4-openssl-dev zip
-
-            - name: Copy ROM using actions secret
-              run: |
-                curl -L "${{ secrets.ROM }}" -o ./baserom.us.z64
-
-            - name: Build the game
-              run: make -j$(nproc) HANDHELD=1
-
-            - name: Generate hash
-              run: |
-                cd tools
-                g++ -std=c++17 -o hash_file hash_file.cpp
-                echo "::notice ::$(./hash_file ../build/us_pc/sm64coopdx)"
-            
-            - name: Zip the game
-              run: |
-                cd ./build/us_pc
-                zip -r sm64coopdx_SteamOS.zip dynos lang mods palettes libdiscord_game_sdk.so sm64coopdx
-
-            - name: Upload artifact
-              uses: actions/upload-artifact@v4
-              with:
-                name: sm64coopdx-steamos
-                path: ./build/us_pc/sm64coopdx_SteamOS.zip
-
-    build-windows-opengl:
-        if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]') }}
-        runs-on: windows-latest
-        defaults:
-            run:
-                shell: msys2 {0}
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-
-            - name: Install dependencies
-              uses: msys2/setup-msys2@v2
-              with:
-                msystem: mingw64
-                update: true
-                install: >
-                    unzip
-                    make
-                    git
-                    mingw-w64-i686-gcc
-                    mingw-w64-x86_64-gcc
-                    mingw-w64-i686-glew
-                    mingw-w64-x86_64-glew
-                    mingw-w64-i686-SDL2
-                    mingw-w64-i686-SDL
-                    mingw-w64-x86_64-SDL2
-                    mingw-w64-x86_64-SDL
-                    python3
-                    zip
-
-            - name: Copy ROM using actions secret
-              run: |
-                curl -L "${{ secrets.ROM }}" -o ./baserom.us.z64
-
-            - name: Build the game
-              run: make -j$(nproc)
-
-            - name: Generate hash
-              run: |
-                cd tools
-                g++ -std=c++17 -o hash_file.exe hash_file.cpp
-                echo "::notice ::$(./hash_file.exe ../build/us_pc/sm64coopdx.exe)"
-            
-            - name: Zip the game
-              run: |
-                cd ./build/us_pc
-                zip -r sm64coopdx_Windows_OpenGL.zip dynos lang mods palettes coop.map discord_game_sdk.dll sm64coopdx.exe
-
-            - name: Upload artifact
-              uses: actions/upload-artifact@v4
-              with:
-                name: sm64coopdx-windows-opengl
-                path: ./build/us_pc/sm64coopdx_Windows_OpenGL.zip
-
-    build-windows-directx:
-        if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]') }}
-        runs-on: windows-latest
-        defaults:
-            run:
-                shell: msys2 {0}
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-
-            - name: Install dependencies
-              uses: msys2/setup-msys2@v2
-              with:
-                msystem: mingw64
-                update: true
-                install: >
-                    unzip
-                    make
-                    git
-                    mingw-w64-i686-gcc
-                    mingw-w64-x86_64-gcc
-                    mingw-w64-i686-glew
-                    mingw-w64-x86_64-glew
-                    mingw-w64-i686-SDL2
-                    mingw-w64-i686-SDL
-                    mingw-w64-x86_64-SDL2
-                    mingw-w64-x86_64-SDL
-                    python3
-                    zip
-
-            - name: Copy ROM using actions secret
-              run: |
-                curl -L "${{ secrets.ROM }}" -o ./baserom.us.z64
-
-            - name: Build the game
-              run: make -j$(nproc) RENDER_API=D3D11 WINDOW_API=DXGI
-
-            - name: Generate hash
-              run: |
-                cd tools
-                g++ -std=c++17 -o hash_file.exe hash_file.cpp
-                echo "::notice ::$(./hash_file.exe ../build/us_pc/sm64coopdx.exe)"
-            
-            - name: Zip the game
-              run: |
-                cd ./build/us_pc
-                zip -r sm64coopdx_Windows_DirectX.zip dynos lang mods palettes coop.map discord_game_sdk.dll sm64coopdx.exe
-
-            - name: Upload artifact
-              uses: actions/upload-artifact@v4
-              with:
-                name: sm64coopdx-windows-directx
-                path: ./build/us_pc/sm64coopdx_Windows_DirectX.zip
-
     build-android:
       if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]') }}
       strategy:
+        fail-fast: false
         matrix:
           include:
             - runner: ubuntu-24.04
@@ -202,7 +23,7 @@ jobs:
       runs-on: ${{ matrix.runner }}
       container:
         image: termux/termux-docker:${{ matrix.architecture }}
-        volumes: 
+        volumes:
           - /tmp/node20:/__e/node20
       env:
         ANDROID_ROOT: /system
@@ -227,7 +48,7 @@ jobs:
               /entrypoint.sh pkg clean
               /entrypoint.sh pkg update -y
               sleep 5
-              
+
             done
           # Optionally set a maximum time for the job to ensure it doesn't run indefinitely
           timeout-minutes: 15
@@ -242,7 +63,7 @@ jobs:
               echo "Attempt $((attempt + 1)) of $max_attempts..."
 
               set +e # Disable immediate exit on failure
-              /entrypoint.sh apt-get install -y -o Dpkg::Options::="--force-confnew" openssl libc++ 
+              /entrypoint.sh apt-get install -y -o Dpkg::Options::="--force-confnew" openssl libc++
               install_status=$?
               /entrypoint.sh pkg install -y nodejs-lts git curl libcurl libssh2
               pkg_status=$?
@@ -273,8 +94,18 @@ jobs:
           timeout-minutes: 15
 
         - name: Build
-          run: chmod 777 -R . && /entrypoint.sh git config --global safe.directory '*' && /entrypoint.sh git clone https://github.com/${GITHUB_REPOSITORY}.git . && /entrypoint.sh git checkout "${GITHUB_REF_NAME}" && curl -L "${{ secrets.ROM }}" -o ./baserom.us.z64 && chmod +x .github/build-android.sh && /entrypoint.sh .github/build-android.sh ${{ matrix.architecture }}
-
+          run: |
+            chmod 777 -R .
+            /entrypoint.sh git config --global safe.directory '*'
+            /entrypoint.sh git clone https://github.com/${GITHUB_REPOSITORY}.git .
+            /entrypoint.sh git checkout "${GITHUB_REF_NAME}"
+            if [ -z "${{ secrets.ROM }}" ]; then
+              echo "::error::ROM secret is not set. Add it in Settings > Secrets and variables > Actions: name ROM, value = direct download URL of the vanilla US SM64 ROM (baserom.us.z64, SHA1 9bef1128717f958171a4afac3ed78ee2bb4e86ce)."
+              exit 1
+            fi
+            curl -fL "${{ secrets.ROM }}" -o ./baserom.us.z64
+            chmod +x .github/build-android.sh
+            /entrypoint.sh .github/build-android.sh ${{ matrix.architecture }}
 
         - uses: actions/upload-artifact@v4.6.0
           with:
