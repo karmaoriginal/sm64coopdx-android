@@ -30,6 +30,7 @@ extern void SDL_AndroidCopyAssetFilesToDir(const char* directory);
 
 #include "rom_assets.h"
 #include "rom_checker.h"
+#include "rom_audio.h"
 #include "pc_main.h"
 #include "loading.h"
 #include "cliopts.h"
@@ -465,6 +466,7 @@ void* main_game_init(UNUSED void* dummy) {
 
     LOADING_SCREEN_MUTEX(loading_screen_set_segment_text("Loading ROM Assets"));
     rom_assets_load();
+    rom_audio_patch();
     smlua_text_utils_init();
 
     mods_init();
